@@ -18,6 +18,7 @@ from .helmert import (
     RotationConvention,
 )
 from .proj import ProjOperator
+from .kriging import (KrigingOperator, GeoidfitOperator)
 
 __all__ = [
     "Operator",
@@ -27,6 +28,8 @@ __all__ = [
     "Helmert7ParamSmallAngle",
     "RotationConvention",
     "ProjOperator",
+    "KrigingOperator",
+    "GeoidfitOperator",
 ]
 
 

@@ -45,13 +45,13 @@ def _dict_to_coordinate(d: dict[str, str]) -> Coordinate:
     weight = 1.0
 
     if "sx" in d.keys() and d["sx"]:
-        t = float(d["sx"])
+        sx = float(d["sx"])
 
     if "sy" in d.keys() and d["sy"]:
-        t = float(d["sy"])
+        sy = float(d["sy"])
 
     if "sz" in d.keys() and d["sz"]:
-        t = float(d["sz"])
+        sz = float(d["sz"])
 
     if "t" in d.keys() and d["t"]:
         t = float(d["t"])
@@ -148,7 +148,7 @@ class CsvDataSource(DataSource):
         self._skip_counter = 0
 
         with open(self.filename, encoding="utf-8") as csvfile:
-            has_header = csv.Sniffer().has_header(csvfile.read(1024))
+            has_header = csv.Sniffer().has_header(csvfile.read(2048))
             csvfile.seek(0)  # reset file handle
 
             columns = [self._enumerate_skip(c.value) for c in self.columns]

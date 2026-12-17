@@ -1,0 +1,57 @@
+# Demonstrate the step-wise geoid fitting procedure, using the KrigingOperator directly
+
+# Produces the same result as in \examples\geoidfit_operator.yaml
+
+# Create output directory
+pre_processing_commands:
+  - mkdir -p ./examples/kriging_out
+
+# Columns in the data file are
+# Station,DVR90_KOTE,DVR90_T,H_EVRF2019,lat_etrs89,lon_etrs89,h_etrs89,source,t_source
+source_data:
+- name: Ellipsoidal height
+  type: csv
+  filename: ./test/data/geoidfit_data/dk_gnsslev.csv
+  columns: ["station", "skip", "skip", "skip", "y", "x", "z", "skip", "t"]
+
+target_data:
+- name: Levelled heights
+  type: csv
+  filename: ./test/data/geoidfit_data/dk_gnsslev.csv
+  columns: ["station", "z", "skip", "skip", "y", "x", "skip", "skip", "t"]
+
+
+operators:
+- name: vgridshift, remove gravimetric geoid contribution
+  type: proj_operator
+  proj_string: |
+    +proj=vgridshift +grids=./test/data/geoidfit_data/gravgeoid2023.tif +multiplier=-1
+
+- name: Remove trend. Here could be used an alternative trend operator!
+  type: helmert_3param
+
+- name: Kriging operator models the residual signal
+  type: kriging_operator
+
+  geotiff: ./test/data/geoidfit_data/gravgeoid2023.tif
+  residual_surface: ./examples/kriging_out/residual_surface.tif
+
+  # Tuning parameters.
+  # The kriging operator is set up to use the same params as Gravsofts fitgeoid program
+  s_half: 60
+  stddev_minimum: 0.005 # 5 mm
+
+presenters:
+- type: datasource_presenter
+  name: Present the datasource
+
+- type: coordinate_presenter
+  name: Coordinates
+
+- type: residual_presenter
+  name: Present the datasource
+  coordinate_type: degrees
+
+- name: ENU Residuals
+  type: topocentricresidual_presenter
+  coordinate_type: degrees

@@ -1,0 +1,51 @@
+# Demonstrate the use of the geoid fit operator for fitting a geoid model to gnss levelling data
+
+# Create output directory
+pre_processing_commands:
+  - mkdir -p ./examples/geoidfit_out
+
+# Use ellipsoidal height vs levelled height as source- and target
+# Columns are Station,DVR90_KOTE,DVR90_T,H_EVRF2019,lat_etrs89,lon_etrs89,h_etrs89,source,t_source
+source_data:
+- name: Ellipsoidal height
+  type: csv
+  filename: ./test/data/geoidfit_data/dk_gnsslev.csv
+  columns: ["station", "skip", "skip", "skip", "y", "x", "z", "skip", "t"]
+
+target_data:
+- name: Levelled heights
+  type: csv
+  filename: ./test/data/geoidfit_data/dk_gnsslev.csv
+  columns: ["station", "z", "skip", "skip", "y", "x", "skip", "skip", "t"]
+
+operators:
+- name: Kriging operator that demonstrates how the a geoid model can be fitted to GNSS levelling data
+  type: geoidfit
+
+  # Only input file is the gravimetric geoid
+  gravimetric_geoid: ./test/data/geoidfit_data/gravgeoid2023.tif
+
+  # Name of output files
+  residual_surface: ./examples/geoidfit_out/residual_surface.tif
+  corrector_surface: ./examples/geoidfit_out/corrector_surface.tif
+  fitted_geoid: ./examples/geoidfit_out/fitted_geoid.tif
+
+  # Tuning parameters.
+  # The geoidfit operator is set up to use the same params as Gravsofts fitgeoid program
+  s_half: 60
+  stddev_minimum: 0.005 # 5 mm
+
+presenters:
+- type: datasource_presenter
+  name: Present the datasource
+
+- type: coordinate_presenter
+  name: Coordinates
+
+- type: residual_presenter
+  name: Present the datasource
+  coordinate_type: degrees
+
+- name: ENU Residuals
+  type: topocentricresidual_presenter
+  coordinate_type: degrees
